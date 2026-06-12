@@ -1,0 +1,17 @@
+---
+description: Require full Swagger annotations on all Gin API handlers
+globs: internal/api/**/*.go
+alwaysApply: false
+---
+
+# Swagger API Documentation
+
+When adding or modifying handlers under `internal/api/`:
+
+1. Add a complete swag godoc block directly above every handler function.
+2. Include `@Summary`, `@Description`, `@Tags`, `@Produce json`, and `@Router` with `/api/v1/...` paths.
+3. Document **all** responses: `@Success` with a typed `models.*` struct; `@Failure` with `models.ErrorResponse` for every possible error status.
+4. Add `@Param` for every path, query, and header parameter.
+5. Return typed structs from `internal/api/models/` — never `gin.H` or raw maps.
+6. Run `make swagger` after changes and commit the updated `docs/` package.
+7. Map domain errors to `models.ErrorResponse`; never expose raw Kubernetes errors in API responses or docs.

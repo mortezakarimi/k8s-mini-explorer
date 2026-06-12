@@ -13,7 +13,58 @@ To ensure testability and compliance with golang-pro standards, the codebase mus
 ### **Declarative API Documentation**
 
 * **Swagger Annotation:** API endpoints must be documented using declarative swag comments directly above the Gin handler functions.  
-* **Dynamic UI Endpoint:** The service must serve a compiled Swagger UI asset bundle natively, ensuring the API documentation updates dynamically based on code compilation.
+* **Dynamic UI Endpoint:** The service must serve a compiled Swagger UI asset bundle natively at `/swagger/index.html`, ensuring the API documentation updates dynamically based on code compilation.
+
+#### **Swagger Invariants (mandatory for every API change)**
+
+Every new or modified Gin handler **must** satisfy all of the following before the change is considered complete:
+
+1. **Annotations** — place a swag godoc block directly above the handler function with:
+   * `@Summary`, `@Description`, `@Tags`
+   * `@Produce json`
+   * `@Router` using the `/api/v1/...` path convention
+   * `@Success 200 {object} models.<ResponseType>` for every success response
+   * `@Failure {code} {object} models.ErrorResponse` for **every** HTTP error status the handler can return (`400`, `403`, `404`, `500`, etc.)
+   * `@Param` for every path, query, or header parameter
+
+2. **Typed models** — success and error JSON bodies must use structs from `internal/api/models/`. Never return `gin.H` or raw maps from handlers.
+
+3. **Error envelope** — all error responses use `models.ErrorResponse` (`code`, `message`). Never expose raw Kubernetes API errors or stack traces.
+
+4. **Regenerate docs** — after any handler or model change, run `make swagger` (or `go generate ./...`) and commit the updated `docs/` package.
+
+5. **Route convention** — all business and system APIs live under `/api/v1`. Swagger UI is served at `/swagger/*`.
+
+#### **Planned routes and response models**
+
+| Route | Handler tag | Success model |
+|-------|-------------|---------------|
+| `GET /api/v1/ping` | `system` | `models.PingResponse` |
+| `GET /api/v1/namespaces/{namespace}/pods` | `pods` | `[]models.Pod` |
+| `GET /api/v1/namespaces/{namespace}/deployments/{name}` | `deployments` | `models.DeploymentStatus` |
+| `GET /api/v1/namespaces/{namespace}/events` | `events` | `[]models.Event` |
+| `GET /api/v1/namespaces/{namespace}/services/{name}/health` | `services` | `models.ServiceHealth` |
+
+#### **Handler annotation template**
+
+Copy and adapt this template for every new endpoint:
+
+```go
+// <HandlerName> godoc
+//
+//	@Summary		Short summary
+//	@Description	Longer description of behavior
+//	@Tags			<pods|deployments|events|services|system>
+//	@Produce		json
+//	@Param			namespace	path	string	true	"Kubernetes namespace"
+//	@Success		200	{object}	models.<ResponseType>
+//	@Failure		400	{object}	models.ErrorResponse
+//	@Failure		403	{object}	models.ErrorResponse
+//	@Failure		404	{object}	models.ErrorResponse
+//	@Failure		500	{object}	models.ErrorResponse
+//	@Router			/api/v1/namespaces/{namespace}/pods [get]
+func HandlerName(c *gin.Context) { ... }
+```
 
 ## **2\. Critical Engineering Concerns & Kubernetes Strategy**
 

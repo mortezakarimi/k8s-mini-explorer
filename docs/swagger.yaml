@@ -1,0 +1,42 @@
+basePath: /
+definitions:
+  models.ErrorResponse:
+    properties:
+      code:
+        example: not_found
+        type: string
+      message:
+        example: namespace not found
+        type: string
+    type: object
+  models.PingResponse:
+    properties:
+      message:
+        example: pong
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Inspect resources in a local Minikube cluster
+  title: K8s Mini Explorer API
+  version: "1.0"
+paths:
+  /api/v1/ping:
+    get:
+      description: Returns a pong message to verify the service is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PingResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Liveness check
+      tags:
+      - system
+swagger: "2.0"
