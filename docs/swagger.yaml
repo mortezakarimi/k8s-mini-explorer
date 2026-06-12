@@ -15,6 +15,18 @@ definitions:
         example: pong
         type: string
     type: object
+  models.Pod:
+    properties:
+      age:
+        example: 2d
+        type: string
+      name:
+        example: wordpress-7d4f8b9c6d-xk2lp
+        type: string
+      status:
+        example: Running
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -22,6 +34,47 @@ info:
   title: K8s Mini Explorer API
   version: "1.0"
 paths:
+  /api/v1/namespaces/{namespace}/pods:
+    get:
+      description: Returns pod name, status, and age for all pods in the given namespace
+      parameters:
+      - description: Kubernetes namespace
+        in: path
+        name: namespace
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Pod'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List pods in a namespace
+      tags:
+      - pods
   /api/v1/ping:
     get:
       description: Returns a pong message to verify the service is running

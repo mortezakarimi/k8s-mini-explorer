@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
 	"github.com/mortezakarimi/k8s-mini-explorer/internal/api/models"
 )
 
@@ -16,6 +17,6 @@ import (
 //	@Success		200	{object}	models.PingResponse
 //	@Failure		500	{object}	models.ErrorResponse
 //	@Router			/api/v1/ping [get]
-func Ping(c *gin.Context) {
+func (h *Handlers) Ping(c *gin.Context) {
 	c.JSON(http.StatusOK, models.PingResponse{Message: "pong"})
 }

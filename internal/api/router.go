@@ -11,10 +11,11 @@ import (
 )
 
 // RegisterRoutes mounts all HTTP routes on the given Gin engine.
-func RegisterRoutes(router *gin.Engine) {
+func RegisterRoutes(router *gin.Engine, h *handlers.Handlers) {
 	v1 := router.Group("/api/v1")
 	{
-		v1.GET("/ping", handlers.Ping)
+		v1.GET("/ping", h.Ping)
+		v1.GET("/namespaces/:namespace/pods", h.ListPods)
 	}
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
