@@ -36,7 +36,7 @@ func TestListPods_returnsPods(t *testing.T) {
 	client := fake.NewClientset(ns, pod)
 	lister := k8s.NewPodLister(client, func() time.Time { return now })
 	svc := podservice.New(lister)
-	router := setupRouter(t, svc)
+	router := setupRouter(t, svc, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/namespaces/sample-wordpress/pods", nil)
 	rec := httptest.NewRecorder()
@@ -61,7 +61,7 @@ func TestListPods_returnsPods(t *testing.T) {
 func TestListPods_emptyNamespace(t *testing.T) {
 	t.Parallel()
 
-	router := setupRouter(t, podservice.New(k8s.NewPodLister(fake.NewClientset(), time.Now)))
+	router := setupRouter(t, podservice.New(k8s.NewPodLister(fake.NewClientset(), time.Now)), nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/namespaces/%20/pods", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
@@ -76,7 +76,7 @@ func TestListPods_namespaceNotFound(t *testing.T) {
 	t.Parallel()
 
 	lister := k8s.NewPodLister(fake.NewClientset(), time.Now)
-	router := setupRouter(t, podservice.New(lister))
+	router := setupRouter(t, podservice.New(lister), nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/namespaces/missing-ns/pods", nil)
 	rec := httptest.NewRecorder()
@@ -97,7 +97,7 @@ func (forbiddenLister) ListPods(_ context.Context, _ string) ([]domainpod.Pod, e
 func TestListPods_forbidden(t *testing.T) {
 	t.Parallel()
 
-	router := setupRouter(t, forbiddenLister{})
+	router := setupRouter(t, forbiddenLister{}, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/namespaces/sample-wordpress/pods", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
@@ -111,7 +111,7 @@ func TestListPods_forbidden(t *testing.T) {
 func TestListPods_clusterUnavailable(t *testing.T) {
 	t.Parallel()
 
-	router := setupRouter(t, podservice.New(nil))
+	router := setupRouter(t, podservice.New(nil), nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/namespaces/sample-wordpress/pods", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)

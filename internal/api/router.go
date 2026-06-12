@@ -14,7 +14,7 @@ import (
 func RegisterRoutes(router *gin.Engine, h *handlers.Handlers) {
 	v1 := router.Group("/api/v1")
 	{
-		v1.GET("/ping", h.Ping)
+		v1.GET("/health", h.Health)
 		v1.GET("/namespaces/:namespace/pods", h.ListPods)
 	}
 

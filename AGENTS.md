@@ -39,7 +39,7 @@ Every new or modified Gin handler **must** satisfy all of the following before t
 
 | Route | Handler tag | Success model |
 |-------|-------------|---------------|
-| `GET /api/v1/ping` | `system` | `models.PingResponse` |
+| `GET /api/v1/health` | `system` | `models.HealthResponse` |
 | `GET /api/v1/namespaces/{namespace}/pods` | `pods` | `[]models.Pod` |
 | `GET /api/v1/namespaces/{namespace}/deployments/{name}` | `deployments` | `models.DeploymentStatus` |
 | `GET /api/v1/namespaces/{namespace}/events` | `events` | `[]models.Event` |

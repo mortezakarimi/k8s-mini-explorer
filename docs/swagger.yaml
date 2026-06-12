@@ -1,5 +1,17 @@
 basePath: /
 definitions:
+  models.ClusterInfo:
+    properties:
+      context:
+        example: minikube
+        type: string
+      host:
+        example: https://127.0.0.1:6443
+        type: string
+      serverVersion:
+        example: v1.30.0
+        type: string
+    type: object
   models.ErrorResponse:
     properties:
       code:
@@ -9,10 +21,12 @@ definitions:
         example: namespace not found
         type: string
     type: object
-  models.PingResponse:
+  models.HealthResponse:
     properties:
-      message:
-        example: pong
+      cluster:
+        $ref: '#/definitions/models.ClusterInfo'
+      status:
+        example: healthy
         type: string
     type: object
   models.Pod:
@@ -34,6 +48,27 @@ info:
   title: K8s Mini Explorer API
   version: "1.0"
 paths:
+  /api/v1/health:
+    get:
+      description: Verifies Kubernetes API connectivity and returns cluster metadata
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.HealthResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Cluster health check
+      tags:
+      - system
   /api/v1/namespaces/{namespace}/pods:
     get:
       description: Returns pod name, status, and age for all pods in the given namespace
@@ -75,21 +110,4 @@ paths:
       summary: List pods in a namespace
       tags:
       - pods
-  /api/v1/ping:
-    get:
-      description: Returns a pong message to verify the service is running
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.PingResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/models.ErrorResponse'
-      summary: Liveness check
-      tags:
-      - system
 swagger: "2.0"

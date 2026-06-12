@@ -8,6 +8,10 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 )
 
+func loadingRules() *clientcmd.ClientConfigLoadingRules {
+	return clientcmd.NewDefaultClientConfigLoadingRules()
+}
+
 // RestConfig resolves Kubernetes configuration from the environment.
 // Order: KUBECONFIG env → ~/.kube/config → in-cluster config.
 func RestConfig() (*rest.Config, error) {
@@ -26,4 +30,15 @@ func RestConfig() (*rest.Config, error) {
 	}
 
 	return rest.InClusterConfig()
+}
+
+// CurrentContext returns the active kubeconfig context name, if available.
+func CurrentContext() (string, error) {
+	overrides := &clientcmd.ConfigOverrides{}
+	config := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(loadingRules(), overrides)
+	raw, err := config.RawConfig()
+	if err != nil {
+		return "", err
+	}
+	return raw.CurrentContext, nil
 }

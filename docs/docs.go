@@ -15,6 +15,38 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/v1/health": {
+            "get": {
+                "description": "Verifies Kubernetes API connectivity and returns cluster metadata",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "Cluster health check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.HealthResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/namespaces/{namespace}/pods": {
             "get": {
                 "description": "Returns pod name, status, and age for all pods in the given namespace",
@@ -76,35 +108,26 @@ const docTemplate = `{
                     }
                 }
             }
-        },
-        "/api/v1/ping": {
-            "get": {
-                "description": "Returns a pong message to verify the service is running",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "system"
-                ],
-                "summary": "Liveness check",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.PingResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/models.ErrorResponse"
-                        }
-                    }
-                }
-            }
         }
     },
     "definitions": {
+        "models.ClusterInfo": {
+            "type": "object",
+            "properties": {
+                "context": {
+                    "type": "string",
+                    "example": "minikube"
+                },
+                "host": {
+                    "type": "string",
+                    "example": "https://127.0.0.1:6443"
+                },
+                "serverVersion": {
+                    "type": "string",
+                    "example": "v1.30.0"
+                }
+            }
+        },
         "models.ErrorResponse": {
             "type": "object",
             "properties": {
@@ -118,12 +141,15 @@ const docTemplate = `{
                 }
             }
         },
-        "models.PingResponse": {
+        "models.HealthResponse": {
             "type": "object",
             "properties": {
-                "message": {
+                "cluster": {
+                    "$ref": "#/definitions/models.ClusterInfo"
+                },
+                "status": {
                     "type": "string",
-                    "example": "pong"
+                    "example": "healthy"
                 }
             }
         },
